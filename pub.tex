@@ -1,0 +1,225 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Compact Academic CV -- publication list
+% LaTeX Template, Version 2.0 (6/7/2019), from https://www.LaTeXTemplates.com
+% Authors: Dario Taraborelli, Vel. License: CC BY-NC-SA 3.0
+%
+% The publication list is now built automatically from pub.bib (biblatex + biber).
+% To update it: export BibTeX from ADS and paste the new entries into pub.bib.
+% Nothing in this file needs to change. Entries are sorted into sections for you:
+%   * First author     -- Zhang is the first author
+%   * Co-author        -- everything else that is refereed
+% Preprints (journal = {arXiv e-prints}), Research Notes AAS and conference
+% proceedings are left out automatically.
+% Papers are numbered in the margin, counting on from the first-author list
+% into the co-author list. To restart at 1 for co-author papers, add
+% resetnumbers=true to the second \printbibliography below.
+% To leave a paper out, add its key to the \addtocategory{hidden}{...} line below.
+%
+% Overleaf: compiles as is (it runs biber automatically). Locally: latexmk -pdf pub.tex
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\documentclass[11pt]{article} % Default document font size
+
+\input{structure.tex} % Include the file specifying the document structure and styling
+
+% Set PDF meta-information
+\hypersetup{
+	pdftitle={Yapeng Zhang - Publications},
+	pdfauthor={Yapeng Zhang}
+}
+
+\usepackage{orcidlink}
+
+%----------------------------------------------------------------------------------------
+%	BIBLIOGRAPHY SETTINGS
+%----------------------------------------------------------------------------------------
+
+\usepackage[
+	backend=biber,
+	style=authoryear,
+	sorting=ymdnt,      % newest first (year, then month), defined below
+	maxbibnames=15,     % show up to 15 authors in full...
+	minbibnames=5,      % ...otherwise the first 5, then "et al."
+	giveninits=true,    % Zhang, Y.
+	uniquename=false,
+	uniquelist=false,
+	dashed=false,
+	labelnumber=true,   % give each paper an index number...
+	defernumbers=true,  % ...in the order printed
+	doi=false, url=false, eprint=false, isbn=false
+]{biblatex}
+
+\addbibresource{pub.bib}
+
+% Your name as it appears in the .bib file (used to highlight it in bold)
+\newcommand*{\cvfamily}{Zhang}
+\newcommand*{\cvgiven}{Yapeng}
+\newcommand*{\cvinit}{Y.}
+
+% Papers to leave out of the list (comma-separated .bib keys)
+\DeclareBibliographyCategory{hidden}
+\addtocategory{hidden}{Zhang2017}
+
+% Journal macros used in ADS BibTeX exports
+\providecommand*{\aj}{AJ}
+\providecommand*{\apj}{ApJ}
+\providecommand*{\apjl}{ApJL}
+\providecommand*{\apjs}{ApJS}
+\providecommand*{\aap}{A\&A}
+\providecommand*{\aaps}{A\&AS}
+\providecommand*{\aapr}{A\&A~Rv}
+\providecommand*{\mnras}{MNRAS}
+\providecommand*{\nat}{Nature}
+\providecommand*{\natas}{Nature Astronomy}
+\providecommand*{\pasp}{PASP}
+\providecommand*{\pasj}{PASJ}
+\providecommand*{\psj}{PSJ}
+\providecommand*{\araa}{ARA\&A}
+\providecommand*{\icarus}{Icarus}
+\providecommand*{\jgr}{JGR}
+\providecommand*{\procspie}{Proc.~SPIE}
+\providecommand*{\sci}{Science}
+
+% Sort into sections automatically and tidy up ADS fields
+\DeclareSourcemap{
+	\maps[datatype=bibtex, overwrite=true]{
+		% adsurl -> url, so each title links to its ADS page
+		\map{
+			\step[fieldsource=adsurl, fieldtarget=url, final]
+		}
+		% First-author papers
+		\map{
+			\step[fieldsource=author, match=\regexp{\A\s*\{?Zhang\}?\s*,\s*Y}, final]
+			\step[fieldset=keywords, fieldvalue={,cvfirst}, append]
+		}
+		% Non-refereed (left out): Research Notes of the AAS and conference proceedings
+		\map{
+			\step[fieldsource=journal, match=\regexp{Research\s+Notes}, final]
+			\step[fieldset=keywords, fieldvalue={,cvnonref}, append]
+			\step[fieldset=journal, fieldvalue={Res.~Notes AAS}]
+		}
+		\map{
+			\pertype{inproceedings}
+			\step[fieldset=keywords, fieldvalue={,cvnonref}, append]
+		}
+		% Preprints (left out): arXiv only
+		\map{
+			\step[fieldsource=journal, match=\regexp{arXiv}, final]
+			\step[fieldset=keywords, fieldvalue={,cvpreprint}, append]
+		}
+	}
+}
+
+\defbibfilter{cvfirst}{keyword={cvfirst} and not keyword={cvnonref} and not keyword={cvpreprint} and not category={hidden}}
+\defbibfilter{cvco}{not keyword={cvfirst} and not keyword={cvnonref} and not keyword={cvpreprint} and not category={hidden}}
+
+% Newest first: year, then month (descending), then author and title
+\DeclareSortingTemplate{ymdnt}{
+	\sort[direction=descending]{\field{year}}
+	\sort[direction=descending]{\field{month}}
+	\sort{\field{sortname}\field{author}}
+	\sort{\field{sorttitle}\field{title}}
+}
+
+% --- Author list: "Zhang, Y., Snellen, I. A. G., \& Mollière, P." ---
+\DeclareNameAlias{sortname}{family-given}
+\DeclareNameAlias{default}{family-given}
+\DeclareDelimFormat{multinamedelim}{\addcomma\space}
+\DeclareDelimFormat{finalnamedelim}{\addcomma\space\&\space}
+\DeclareDelimFormat{andothersdelim}{\addcomma\space}
+
+% Your name in bold; if it falls in the "et al." part, add "et al., including Zhang, Y."
+\newtoggle{cvnameshown}
+\renewcommand*{\mkbibcompletename}[1]{%
+	\ifboolexpr{
+		test {\ifdefstrequal{\namepartfamily}{\cvfamily}}
+		and ( test {\ifdefstrequal{\namepartgiven}{\cvgiven}}
+		      or test {\ifdefstrequal{\namepartgiven}{\cvinit}} )
+	}
+	{\global\toggletrue{cvnameshown}\mkbibbold{#1}}
+	{#1}}
+\AtEveryBibitem{\global\togglefalse{cvnameshown}}
+\DefineBibliographyStrings{english}{%
+	andothers = {et\addabbrvspace al\adddot\iftoggle{cvnameshown}{}{\addcomma\space including \mkbibbold{\cvfamily, \cvinit}}},
+}
+
+% --- Field formats ---
+\DeclareFieldFormat*{title}{%
+	\iffieldundef{url}
+		{\iffieldundef{doi}{#1}{\href{https://doi.org/\thefield{doi}}{#1}}}
+		{\href{\thefield{url}}{#1}}}
+\DeclareFieldFormat{journaltitle}{\mkbibbold{#1}}
+\DeclareFieldFormat{booktitle}{\mkbibbold{#1}}
+\DeclareFieldFormat{pages}{#1}
+
+% --- One layout for every entry ---
+% Authors (Year) Title. Journal, volume, page.
+\newbibmacro*{cv:entry}{%
+	\printnames{author}%
+	\setunit{\addspace}%
+	\printtext[parens]{\printfield{year}}%
+	\setunit{\addspace}%
+	\printfield{title}%
+	\setunit{\adddot\space}%
+	\printfield{journaltitle}%
+	\printfield{booktitle}%
+	\setunit{\addcomma\space}%
+	\printfield{volume}%
+	\setunit{\addcomma\space}%
+	\iffieldundef{eid}{\printfield{pages}}{\printfield{eid}}%
+	\finentry}
+\DeclareBibliographyDriver{article}{\usebibmacro{cv:entry}}
+\DeclareBibliographyDriver{inproceedings}{\usebibmacro{cv:entry}}
+\DeclareBibliographyDriver{misc}{\usebibmacro{cv:entry}}
+\DeclareBibliographyDriver{unpublished}{\usebibmacro{cv:entry}}
+\DeclareBibliographyDriver{online}{\usebibmacro{cv:entry}}
+
+% --- Layout: index number in the left margin ---
+\defbibenvironment{cvbib}
+	{\list{}{%
+		\setlength{\leftmargin}{0pt}%
+		\setlength{\itemindent}{0pt}%
+		\setlength{\labelwidth}{0pt}%
+		\setlength{\labelsep}{0pt}%
+		\setlength{\itemsep}{0.45\baselineskip}%
+		\setlength{\parsep}{0pt}%
+		\setlength{\marginparsep}{-30pt}}}% Keeps the numbers where they were; larger = further from the text
+	{\endlist}
+	{\item\years{[\printfield{labelnumber}]}}
+
+\defbibheading{cvsub}[]{\subsection*{#1}}
+
+%----------------------------------------------------------------------------------------
+
+\begin{document}
+
+%----------------------------------------------------------------------------------------
+%	CONTACT AND GENERAL INFORMATION
+%----------------------------------------------------------------------------------------
+
+{\LARGE\bfseries Yapeng Zhang} % Name
+\bigskip\bigskip % Whitespace
+
+% \medskip % Whitespace
+
+\textsc{E-mail}: \href{mailto:yazhang@mpia.de}{yazhang@mpia.de} %\quad  
+
+\textsc{Homepage}: \href{https://yapenzhang.github.io/}{yapenzhang.github.io} % Academic/personal website
+
+\textsc{ORCID}: \href{https://orcid.org/0000-0003-0097-4414}{0000-0003-0097-4414} \orcidlink{0000-0003-0097-4414}
+
+%----------------------------------------------------------------------------------------
+%	PUBLICATIONS (generated from pub.bib)
+%----------------------------------------------------------------------------------------
+
+\nocite{*} % include every entry in pub.bib
+
+\section*{Publications}
+
+\printbibliography[env=cvbib, heading=cvsub, title={First author}, filter=cvfirst]
+
+\printbibliography[env=cvbib, heading=cvsub, title={Co-author}, filter=cvco]
+
+\vfill % Whitespace before final footer
+
+\end{document}
